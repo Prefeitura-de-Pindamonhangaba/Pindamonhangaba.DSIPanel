@@ -120,8 +120,22 @@ export function createGlpiAdapter(
               option.field === field &&
               option.table === "glpi_tickets",
           )?.[0];
-        const resolveFlag = findField("sla_ttr_is_late"),
-          ownFlag = findField("sla_tto_is_late");
+        // GLPI 11 expõe os atrasos de SLA como colunas próprias em glpi_tickets.
+        // O GLPI 10 expõe o mesmo indicador como is_late nos índices 82 (tempo
+        // para resolver excedido) e 159 (tempo para atender excedido).
+        const legacyFlag = (id: string) => {
+          const option = options[id];
+          return typeof option === "object" &&
+            option !== null &&
+            "table" in option &&
+            "field" in option &&
+            option.table === "glpi_tickets" &&
+            option.field === "is_late"
+            ? id
+            : undefined;
+        };
+        const resolveFlag = findField("sla_ttr_is_late") ?? legacyFlag("82"),
+          ownFlag = findField("sla_tto_is_late") ?? legacyFlag("159");
         if (!resolveFlag || !ownFlag) throw new IntegrationError("GLPI");
         for (const optionId of ["8", "65"]) {
           const option = options[optionId];
