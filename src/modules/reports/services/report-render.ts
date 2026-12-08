@@ -30,7 +30,9 @@ const number = (value: number) => new Intl.NumberFormat("pt-BR").format(value);
 const decimal = (value: number | null) =>
   value === null
     ? "—"
-    : new Intl.NumberFormat("pt-BR", { maximumFractionDigits: 1 }).format(value);
+    : new Intl.NumberFormat("pt-BR", { maximumFractionDigits: 1 }).format(
+        value,
+      );
 const date = (value: string | null) => {
   if (!value) return "—";
   const [year, month, day] = value.split("-");
@@ -64,7 +66,10 @@ function markTag(mark: ReportMark) {
         ? ` target="${escapeText(mark.attrs.target)}"`
         : "";
       const rel = escapeText(mark.attrs?.rel ?? "noopener noreferrer");
-      return { open: `<a href="${href}" rel="${rel}"${target}>`, close: "</a>" };
+      return {
+        open: `<a href="${href}" rel="${rel}"${target}>`,
+        close: "</a>",
+      };
     }
     default:
       return null;
@@ -202,7 +207,10 @@ function barChart(input: {
   const band = innerW / Math.max(1, input.labels.length);
   // Barra limitada: com um único mês o balde ocupa a largura toda e a barra
   // ficaria do tamanho do gráfico.
-  const barWidth = Math.min(26, Math.max(2, (band * 0.66) / input.series.length));
+  const barWidth = Math.min(
+    26,
+    Math.max(2, (band * 0.66) / input.series.length),
+  );
   const labelEvery = Math.ceil(input.labels.length / 10);
 
   const grid = ticks
@@ -300,7 +308,11 @@ function renderDataBlock(
       labels: snapshot.series.labels,
       series: [
         { label: "Abertos", color: "#123d67", values: snapshot.series.opened },
-        { label: "Encerrados", color: "#7a9e7e", values: snapshot.series.solved },
+        {
+          label: "Encerrados",
+          color: "#7a9e7e",
+          values: snapshot.series.solved,
+        },
       ],
     })}</div>`;
   }
@@ -391,6 +403,9 @@ export function renderReportHtml(
   };
   for (const node of document.content) {
     if (node.type === "dataBlock") {
+      // O texto pendente tem de ir para a saída antes do bloco; sem isso o
+      // bloco sobe para o topo e o texto da seção aparece depois dele.
+      flush();
       segments.push(renderDataBlock(node, snapshot));
       continue;
     }

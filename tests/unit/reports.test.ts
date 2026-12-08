@@ -167,6 +167,35 @@ test("texto autoral é escapado e script colado não passa", () => {
   expect(html).toContain("<strong>negrito</strong>");
 });
 
+test("bloco de dados fica na posição em que foi inserido", () => {
+  // Regressão: os blocos eram empilhados no topo e o texto da seção saía todo
+  // depois deles, na prévia e no PDF.
+  const document = parseReportDocument({
+    type: "doc",
+    content: [
+      {
+        type: "heading",
+        attrs: { level: 2 },
+        content: [{ type: "text", text: "Antes do bloco" }],
+      },
+      { type: "dataBlock", attrs: { kind: "stats", title: null, limit: null } },
+      {
+        type: "heading",
+        attrs: { level: 2 },
+        content: [{ type: "text", text: "Depois do bloco" }],
+      },
+    ],
+  });
+  expect(document).not.toBeNull();
+  const html = renderReportHtml(document!, snapshot);
+  const antes = html.indexOf("Antes do bloco");
+  const bloco = html.indexOf("report-stats");
+  const depois = html.indexOf("Depois do bloco");
+  expect(antes).toBeGreaterThanOrEqual(0);
+  expect(bloco).toBeGreaterThan(antes);
+  expect(depois).toBeGreaterThan(bloco);
+});
+
 test("hash identifica o conteúdo publicado", () => {
   const document = monthlyReportTemplate({ monthLabel: "jan–fev", window });
   const first = renderReportHtml(document, snapshot);
