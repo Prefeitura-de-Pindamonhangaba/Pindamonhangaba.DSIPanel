@@ -1,17 +1,11 @@
-import { z } from "zod";
 import { requirePageAccess } from "@/modules/auth/controllers/access-controller";
 import { canAccess } from "@/modules/auth/services/access-service";
 import { getTicketService } from "@/shared/lib/integrations/server";
-const filtersSchema = z.object({
-  q: z.string().trim().max(120).default(""),
-  status: z.enum(["open", "all", "overdue"]).default("open"),
-  group: z.string().max(100).default(""),
-  page: z.coerce.number().int().positive().max(100000).default(1),
-});
+import { baseFiltersSchema } from "../services/ticket-filters";
 export async function getTicketsPageController(search: unknown) {
   const principal = await requirePageAccess("dashboard:read");
-  const parsed = filtersSchema.safeParse(search);
-  const filters = parsed.success ? parsed.data : filtersSchema.parse({});
+  // O schema é o mesmo das análises e nunca falha: cada campo cai no padrão.
+  const filters = baseFiltersSchema.parse(search);
   return {
     ...(await getTicketService().dashboard(filters)),
     filters,

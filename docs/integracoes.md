@@ -85,7 +85,7 @@ Chamados removidos são excluídos. Abertos são os estados `1`, `2`, `3` e `4`;
 
 O SLA usa os campos calculados pelo próprio GLPI (`sla_ttr_is_late` e `sla_tto_is_late`), localizados por `listSearchOptions`. Só conta atraso de SLA quando existe SLA de solução ou atendimento correspondente. Pendentes respeitam a suspensão definida no GLPI. Um prazo manual vencido sem SLA configurado não é inventado como violação de SLA. Valores desconhecidos são sinalizados como cálculo indisponível. Os indicadores não são extraídos nem inferidos do texto de um edital; os documentos ficam acessíveis para conferência das regras da contratação.
 
-Persistimos ID, título, estado, prioridade, datas, indicadores de SLA, papéis do grupo e referências de fornecedores/contratos. Descrições, conversas, nomes de solicitantes, e-mails e respostas brutas não são persistidos. Os tokens permanecem somente no ambiente e na memória da sessão de integração.
+Persistimos ID, título, estado, prioridade, tipo (incidente ou requisição), categoria ITIL com o caminho completo, datas, indicadores de SLA, papéis do grupo e referências de fornecedores/contratos. Descrições, conversas, nomes de solicitantes, e-mails e respostas brutas não são persistidos. Os tokens permanecem somente no ambiente e na memória da sessão de integração.
 
 ## Associação por contrato e fornecedor
 

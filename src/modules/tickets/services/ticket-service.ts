@@ -7,6 +7,9 @@ import { municipalToday } from "@/shared/lib/integrations/normalization";
 import { parseGlpiEnvironment } from "./glpi-config";
 import { createGlpiAdapter } from "./glpi-adapter";
 import { prepareTicketDashboard } from "./ticket-dashboard";
+import type { TicketFilters } from "./ticket-filters";
+import { matchesFilters, normalizeFilters } from "./ticket-filters";
+import { buildTicketRows } from "./ticket-rows";
 export class TicketBindingError extends Error {}
 export function createTicketService(
   repository: TicketRepository,
@@ -34,12 +37,7 @@ export function createTicketService(
         );
       }
     },
-    async dashboard(filters: {
-      q: string;
-      status: "open" | "all" | "overdue";
-      group: string;
-      page: number;
-    }) {
+    async dashboard(filters: Partial<TicketFilters>) {
       let configured = false,
         configurationError = false;
       try {

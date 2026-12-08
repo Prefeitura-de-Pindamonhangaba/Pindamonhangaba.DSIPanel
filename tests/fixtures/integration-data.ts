@@ -46,6 +46,8 @@ export function ticketFixture(overrides: Partial<DsiTicket> = {}): DsiTicket {
     title: "Chamado fictício de teste",
     status: 2,
     priority: 4,
+    type: 2,
+    category: { id: 70, path: "FORNECEDORES > EMBRAS" },
     openedAt: "2026-10-01T12:00:00Z",
     updatedAt: "2026-10-29T12:00:00Z",
     solvedAt: null,

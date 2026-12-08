@@ -1,63 +1,21 @@
 import type { DsiTicket } from "../models/ticket-types";
 import type { MunicipalContract } from "@/modules/contracts/models/contract-types";
-import {
-  municipalToday,
-  normalizeName,
-} from "@/shared/lib/integrations/normalization";
-import {
-  hasSla,
-  isOpenTicket,
-  isSlaOverdue,
-  matchTicketContract,
-  ticketSlaState,
-} from "./ticket-policy";
+import { municipalToday } from "@/shared/lib/integrations/normalization";
+import { CATEGORY_UNASSIGNED, hasSla, isOpenTicket } from "./ticket-policy";
+import { matchesFilters, normalizeFilters, sorters } from "./ticket-filters";
+import type { TicketFilters } from "./ticket-filters";
+import { buildTicketRows } from "./ticket-rows";
+
+export type { TicketFilters } from "./ticket-filters";
 export function prepareTicketDashboard(
   tickets: DsiTicket[],
   catalog: MunicipalContract[],
   bindings: { ticketId: number; contractSourceId: string }[],
-  filters: {
-    q: string;
-    status: "open" | "all" | "overdue";
-    group: string;
-    page: number;
-  },
+  input: Partial<TicketFilters>,
   now = new Date(),
 ) {
-  const manual = new Map(
-    bindings.map((binding) => [binding.ticketId, binding.contractSourceId]),
-  );
-  const today = municipalToday(now);
-  const rows = tickets.map((ticket) => {
-    const match = matchTicketContract(
-      ticket,
-      catalog,
-      today,
-      manual.get(ticket.sourceId),
-    );
-    const groupKey = match.contract
-      ? `contract:${match.contract.sourceId}`
-      : ticket.suppliers.length
-        ? `supplier:${ticket.suppliers
-            .map((supplier) => supplier.id)
-            .sort((a, b) => a - b)
-            .join(",")}`
-        : "unassigned";
-    return {
-      ...ticket,
-      contract: match.contract
-        ? {
-            sourceId: match.contract.sourceId,
-            number: match.contract.number,
-            supplierName: match.contract.supplierName,
-          }
-        : null,
-      matchReason: match.reason,
-      manualContract: manual.get(ticket.sourceId) ?? null,
-      overdue: isSlaOverdue(ticket),
-      slaState: ticketSlaState(ticket),
-      groupKey,
-    };
-  });
+  const filters: TicketFilters = normalizeFilters(input);
+  const rows = buildTicketRows(tickets, catalog, bindings, municipalToday(now));
   const open = rows.filter(isOpenTicket);
   const recentSolved = rows.filter(
     (ticket) =>
@@ -97,25 +55,68 @@ export function prepareTicketDashboard(
     }
     groups.set(group.key, group);
   }
-  const needle = normalizeName(filters.q);
+  const categoryGroups = new Map<
+    string,
+    {
+      key: string;
+      title: string;
+      open: number;
+      overdue: number;
+      total: number;
+    }
+  >();
+  for (const ticket of rows) {
+    const key = ticket.categoryTitle ?? CATEGORY_UNASSIGNED;
+    const category = categoryGroups.get(key) ?? {
+      key,
+      title: ticket.categoryTitle ?? "Sem categoria",
+      open: 0,
+      overdue: 0,
+      total: 0,
+    };
+    category.total++;
+    if (isOpenTicket(ticket)) {
+      category.open++;
+      if (ticket.overdue) category.overdue++;
+    }
+    categoryGroups.set(key, category);
+  }
+  const categoryCounts = new Map<string, number>();
+  const typeCounts = { incident: 0, request: 0, unknown: 0 };
+  const roleCounts = { assigned: 0, observer: 0 };
+  const stateCounts: Record<number, number> = {};
+  const slaCounts: Record<string, number> = {};
+  const linkCounts: Record<string, number> = {};
+  const priorityCounts: Record<number, number> = {};
+  const supplierCounts = new Map<
+    number,
+    { id: number; name: string; count: number }
+  >();
+  for (const ticket of rows) {
+    const key = ticket.categoryTitle ?? CATEGORY_UNASSIGNED;
+    categoryCounts.set(key, (categoryCounts.get(key) ?? 0) + 1);
+    if (ticket.ticketType === 1) typeCounts.incident++;
+    else if (ticket.ticketType === 2) typeCounts.request++;
+    else typeCounts.unknown++;
+    for (const role of ticket.groupRoles) roleCounts[role]++;
+    stateCounts[ticket.status] = (stateCounts[ticket.status] ?? 0) + 1;
+    slaCounts[ticket.slaState] = (slaCounts[ticket.slaState] ?? 0) + 1;
+    linkCounts[ticket.matchReason] = (linkCounts[ticket.matchReason] ?? 0) + 1;
+    priorityCounts[ticket.priority] =
+      (priorityCounts[ticket.priority] ?? 0) + 1;
+    for (const supplier of ticket.suppliers) {
+      const entry = supplierCounts.get(supplier.id) ?? {
+        id: supplier.id,
+        name: supplier.name,
+        count: 0,
+      };
+      entry.count++;
+      supplierCounts.set(supplier.id, entry);
+    }
+  }
   const filtered = rows
-    .filter(
-      (ticket) =>
-        (filters.status === "all" ||
-          (isOpenTicket(ticket) &&
-            (filters.status !== "overdue" || ticket.overdue))) &&
-        (!filters.group || filters.group === ticket.groupKey) &&
-        (!needle ||
-          normalizeName(
-            `${ticket.sourceId} ${ticket.title} ${ticket.suppliers.map((supplier) => supplier.name).join(" ")} ${ticket.contract?.number ?? ""}`,
-          ).includes(needle)),
-    )
-    .sort(
-      (a, b) =>
-        Number(b.overdue) - Number(a.overdue) ||
-        b.priority - a.priority ||
-        a.openedAt.localeCompare(b.openedAt),
-    );
+    .filter((ticket) => matchesFilters(ticket, filters, now))
+    .sort(sorters[filters.sort]);
   const pages = Math.max(1, Math.ceil(filtered.length / 50)),
     page = Math.min(filters.page, pages);
   return {
@@ -150,6 +151,29 @@ export function prepareTicketDashboard(
     groups: [...groups.values()].sort(
       (a, b) => b.open - a.open || b.overdue - a.overdue,
     ),
+    categoryGroups: [...categoryGroups.values()].sort(
+      (a, b) => b.open - a.open || b.total - a.total,
+    ),
+    categoryOptions: [...categoryCounts]
+      .map(([value, count]) => ({ value, count }))
+      .sort((a, b) =>
+        a.value === CATEGORY_UNASSIGNED
+          ? 1
+          : b.value === CATEGORY_UNASSIGNED
+            ? -1
+            : a.value.localeCompare(b.value, "pt-BR"),
+      ),
+    typeCounts,
+    options: {
+      roles: roleCounts,
+      states: stateCounts,
+      sla: slaCounts,
+      links: linkCounts,
+      priorities: priorityCounts,
+      suppliers: [...supplierCounts.values()].sort((a, b) =>
+        a.name.localeCompare(b.name, "pt-BR"),
+      ),
+    },
     tickets: filtered.slice((page - 1) * 50, page * 50),
     pagination: { page, pages, total: filtered.length },
   };

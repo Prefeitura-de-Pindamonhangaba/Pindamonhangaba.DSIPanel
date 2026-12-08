@@ -26,6 +26,38 @@ export function ticketSlaState(ticket: DsiTicket) {
     return "unknown" as const;
   return "on_time" as const;
 }
+/**
+ * A categoria ITIL é hierárquica: selecionar FORNECEDORES > EMBRAS inclui os
+ * descendentes, como FORNECEDORES > EMBRAS > 1. Suporte. A comparação é
+ * literal, sem normalizar nomes: 1DOC e 1DOM são plataformas distintas.
+ */
+export const CATEGORY_UNASSIGNED = "__sem_categoria__";
+export function categoryMatches(path: string | null, selected: string[]) {
+  if (!selected.length) return true;
+  if (path === null) return selected.includes(CATEGORY_UNASSIGNED);
+  return selected.some(
+    (value) => value === path || path.startsWith(`${value} > `),
+  );
+}
+/**
+ * Expande a prioridade mínima: "4+" vira 4, 5 e 6. Usado pelo filtro, para
+ * que a interface ofereça "alta ou maior" sem precisar de JavaScript.
+ */
+export function expandPriorityValues(values: string[]) {
+  const expanded = new Set<number>();
+  for (const value of values) {
+    const trimmed = value.trim();
+    const from = /^([1-6])\+$/.exec(trimmed);
+    if (from) {
+      for (let level = Number(from[1]); level <= 6; level++)
+        expanded.add(level);
+      continue;
+    }
+    const level = Number(trimmed);
+    if (Number.isInteger(level)) expanded.add(level);
+  }
+  return [...expanded].sort((a, b) => a - b);
+}
 export function contractNumber(value: string) {
   const match = value.toUpperCase().match(/\b0*(\d+[A-Z]?)\s*\/\s*(\d{4})\b/);
   return match ? `${match[1]}/${match[2]}` : null;

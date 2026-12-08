@@ -54,6 +54,7 @@ function mockGlpi(mode: "valid" | "failed" | "duplicate-group" = "valid") {
       }
       if (path === "listSearchOptions/Ticket")
         return Response.json({
+          "7": { table: "glpi_itilcategories", field: "completename" },
           "8": { table: "glpi_groups", field: "completename" },
           "65": { table: "glpi_groups", field: "completename" },
           "82": { table: "glpi_tickets", field: "sla_ttr_is_late" },
@@ -62,12 +63,13 @@ function mockGlpi(mode: "valid" | "failed" | "duplicate-group" = "valid") {
       if (path === "search/Ticket") {
         expect(url.searchParams.get("criteria[1][link]")).toBe("OR");
         expect(url.searchParams.get("criteria[1][field]")).toBe("65");
+        expect(url.searchParams.get("forcedisplay[3]")).toBe("7");
         return Response.json({
           totalcount: 3,
           data: [
-            { "2": 10, "82": 1, "159": 0 },
-            { "2": 11, "82": "Sim", "159": "Não" },
-            { "2": 12, "82": 1, "159": 0 },
+            { "2": 10, "82": 1, "159": 0, "7": "FORNECEDORES > EMBRAS" },
+            { "2": 11, "82": "Sim", "159": "Não", "7": "1DOC INTERNO" },
+            { "2": 12, "82": 1, "159": 0, "7": "" },
           ],
         });
       }
@@ -78,6 +80,8 @@ function mockGlpi(mode: "valid" | "failed" | "duplicate-group" = "valid") {
           name: `Chamado fictício ${id}`,
           status: id === 10 ? 2 : 4,
           priority: 4,
+          type: id === 10 ? 2 : 1,
+          itilcategories_id: id === 10 ? 70 : 0,
           date: "2026-10-01 09:00:00",
           date_mod: "2026-10-29 09:00:00",
           solvedate: null,
@@ -127,6 +131,13 @@ test("GLPI pagina relações, inclui atribuído/observador e exclui solicitante 
   expect(result.tickets).toHaveLength(2);
   expect(result.tickets[0].groupRoles).toEqual(["assigned", "observer"]);
   expect(result.tickets[1].groupRoles).toEqual(["observer"]);
+  expect(result.tickets[0].type).toBe(2);
+  expect(result.tickets[0].category).toEqual({
+    id: 70,
+    path: "FORNECEDORES > EMBRAS",
+  });
+  expect(result.tickets[1].type).toBe(1);
+  expect(result.tickets[1].category).toBeNull();
   expect(result.tickets[0].contracts[0].number).toBe("001/2026");
   expect(result.tickets[0].suppliers[0].document).toBe("12345678000190");
   expect(result.tickets[0].openedAt).toBe("2026-10-01T12:00:00.000Z");
