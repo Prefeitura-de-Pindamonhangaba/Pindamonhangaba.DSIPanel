@@ -162,6 +162,9 @@ export function createGlpiAdapter(
             "forcedisplay[0]": "2",
             "forcedisplay[1]": resolveFlag,
             "forcedisplay[2]": ownFlag,
+            // 7 = glpi_itilcategories.completename. O caminho da categoria vem
+            // na própria busca paginada, sem requisição adicional por chamado.
+            "forcedisplay[3]": "7",
             "criteria[0][field]": "8",
             "criteria[0][searchtype]": "equals",
             "criteria[0][value]": String(group.id),
@@ -261,6 +264,13 @@ export function createGlpiAdapter(
               title: raw.name,
               status: raw.status,
               priority: raw.priority,
+              type: raw.type as 1 | 2,
+              category: raw.itilcategories_id
+                ? {
+                    id: raw.itilcategories_id,
+                    path: String(rows.get(id)!["7"] ?? "").trim(),
+                  }
+                : null,
               openedAt: date(raw.date)!,
               updatedAt: date(raw.date_mod)!,
               solvedAt: date(raw.solvedate),

@@ -16,6 +16,10 @@ export const ticketDetailSchema = z.object({
   name: z.string(),
   status: z.coerce.number().int().min(1).max(6),
   priority: z.coerce.number().int().min(1).max(6),
+  // 1 incidente, 2 requisição; usado para o filtro por tipo.
+  type: z.coerce.number().int().min(1).max(2),
+  // Zero significa sem categoria; o caminho completo vem da busca (opção 7).
+  itilcategories_id: nonnegativeId,
   date: rawDate,
   date_mod: rawDate,
   solvedate: optionalDate,
