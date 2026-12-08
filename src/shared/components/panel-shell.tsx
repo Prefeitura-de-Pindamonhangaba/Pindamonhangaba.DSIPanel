@@ -11,6 +11,7 @@ export function PanelShell({
   title,
   active,
   userName,
+  canReports = true,
   children,
 }: {
   title: string;
@@ -19,12 +20,16 @@ export function PanelShell({
     | "contracts"
     | "tickets"
     | "analytics"
+    | "reports"
     | "kanban"
     | "security";
   userName: string;
+  /** Fila, análises e relatórios são seções do mesmo módulo de chamados. */
+  canReports?: boolean;
   children: ReactNode;
 }) {
-  const inTicketsSection = active === "tickets" || active === "analytics";
+  const inTicketsSection =
+    active === "tickets" || active === "analytics" || active === "reports";
   return (
     <div className="panel-shell">
       <a className="skip-link" href="#conteudo">
@@ -111,6 +116,9 @@ export function PanelShell({
             {[
               { key: "tickets", href: "/tickets", label: "Fila" },
               { key: "analytics", href: "/analytics", label: "Análises" },
+              ...(canReports
+                ? [{ key: "reports", href: "/reports", label: "Relatórios" }]
+                : []),
             ].map((tab) => (
               <Link
                 key={tab.key}

@@ -23,5 +23,6 @@ export async function getAnalyticsPageController(search: unknown) {
     ...(await getTicketService().analytics(filters)),
     filters,
     userName: principal.name,
+    canReports: canAccess(principal, "reports:read"),
   };
 }

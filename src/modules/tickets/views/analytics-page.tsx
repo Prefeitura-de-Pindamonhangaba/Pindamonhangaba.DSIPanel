@@ -79,6 +79,7 @@ export function AnalyticsPage({
       title="Análises dos chamados"
       active="analytics"
       userName={data.userName}
+      canReports={data.canReports}
     >
       <div className="page-heading">
         <div>
