@@ -10,3 +10,4 @@ test-results/
 *.tsbuildinfo
 .tools/
 certificates/
+local-dev/
