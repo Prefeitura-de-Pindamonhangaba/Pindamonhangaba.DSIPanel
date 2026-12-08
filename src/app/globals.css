@@ -2100,3 +2100,209 @@ p.login-private {
   color: #8c4f36;
   text-decoration: underline;
 }
+
+/* Análises: cartões, gráficos SVG e tabelas de composição. */
+.analytics-filters {
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)) auto;
+}
+.analytics-charts {
+  display: grid;
+  gap: 18px;
+  margin: 26px 0;
+}
+.chart {
+  margin: 0;
+  border: 1px solid #e3ebe4;
+  border-radius: 8px;
+  padding: 16px 18px;
+  background: #fff;
+}
+.chart figcaption h3 {
+  margin: 0 0 2px;
+  font-size: 14px;
+  color: var(--ink);
+}
+.chart figcaption p {
+  margin: 0;
+  font-size: 11px;
+  color: #526475;
+}
+.chart-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  margin: 10px 0 4px;
+  font-size: 11px;
+  color: #526475;
+}
+.chart-legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.chart-legend i {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 2px;
+}
+.chart svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+.chart-grid {
+  stroke: #e8eeea;
+  stroke-width: 1;
+}
+.chart-axis {
+  font-size: 9px;
+  fill: #6b7d8b;
+}
+.chart-data {
+  margin-top: 8px;
+}
+.chart-data summary {
+  font-size: 11px;
+  color: #526475;
+  cursor: pointer;
+}
+.chart-data table {
+  margin-top: 8px;
+  width: auto;
+  font-size: 11px;
+}
+.chart-data th,
+.chart-data td {
+  padding: 3px 8px;
+  text-align: right;
+}
+.chart-data th:first-child,
+.chart-data td:first-child {
+  text-align: left;
+}
+.analytics-panels {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+  gap: 18px;
+  margin: 22px 0;
+}
+.analytics-panel,
+.analytics-comparison {
+  padding: 16px 18px;
+  border: 1px solid #e3ebe4;
+  border-radius: 8px;
+  background: #fff;
+}
+.analytics-panel h2,
+.analytics-comparison h2 {
+  margin: 0 0 4px;
+  font-size: 15px;
+  color: var(--teal);
+}
+.analytics-panel p,
+.analytics-comparison p {
+  margin: 0 0 12px;
+  font-size: 12px;
+  color: #526475;
+}
+.analytics-comparison {
+  margin: 22px 0;
+}
+.bar-list {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.bar-list li {
+  display: grid;
+  grid-template-columns: minmax(90px, 150px) 1fr 52px;
+  gap: 10px;
+  align-items: center;
+  font-size: 12px;
+}
+.bar-list-label {
+  color: #3d5266;
+}
+.bar-list-track {
+  display: block;
+  height: 8px;
+  border-radius: 4px;
+  background: #eef2f5;
+  overflow: hidden;
+}
+.bar-list-track i {
+  display: block;
+  height: 100%;
+  border-radius: 4px;
+  background: #123d67;
+}
+.bar-list strong {
+  font-size: 12px;
+  color: #123d67;
+  text-align: right;
+}
+.comparison-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12px;
+}
+.comparison-table th,
+.comparison-table td {
+  padding: 7px 10px;
+  border-bottom: 1px solid #e8eeea;
+  text-align: right;
+}
+.comparison-table th:first-child,
+.comparison-table td:first-child {
+  text-align: left;
+}
+.comparison-table th {
+  font-size: 11px;
+  color: #526475;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+.analytics-charts--grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(440px, 1fr));
+  gap: 18px;
+}
+
+
+/* Abas internas de Chamados do DSI. */
+.section-tabs-band {
+  background: var(--color-surface-info);
+  border-bottom: 1px solid #d9e2ea;
+}
+.section-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.section-tabs a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 10px 18px;
+  font-size: 14px;
+  font-weight: 600;
+  color: #33506b;
+  border-bottom: 3px solid transparent;
+}
+.section-tabs a:hover {
+  color: var(--color-brand);
+  background: #ffffff70;
+}
+.section-tabs a.is-active {
+  color: var(--color-brand);
+  border-bottom-color: var(--color-brand-accent);
+  background: #ffffff;
+}
+.section-tabs a:focus-visible {
+  outline-color: var(--color-brand);
+  outline-offset: -3px;
+}

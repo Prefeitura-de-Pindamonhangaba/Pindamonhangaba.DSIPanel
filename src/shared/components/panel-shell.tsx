@@ -14,10 +14,17 @@ export function PanelShell({
   children,
 }: {
   title: string;
-  active: "home" | "contracts" | "tickets" | "kanban" | "security";
+  active:
+    | "home"
+    | "contracts"
+    | "tickets"
+    | "analytics"
+    | "kanban"
+    | "security";
   userName: string;
   children: ReactNode;
 }) {
+  const inTicketsSection = active === "tickets" || active === "analytics";
   return (
     <div className="panel-shell">
       <a className="skip-link" href="#conteudo">
@@ -76,8 +83,18 @@ export function PanelShell({
             <Link
               key={item.key}
               href={item.href}
-              className={active === item.key ? "nav-active" : undefined}
-              aria-current={active === item.key ? "page" : undefined}
+              className={
+                active === item.key ||
+                (item.key === "tickets" && inTicketsSection)
+                  ? "nav-active"
+                  : undefined
+              }
+              aria-current={
+                active === item.key ||
+                (item.key === "tickets" && inTicketsSection)
+                  ? "page"
+                  : undefined
+              }
             >
               <Icon name={item.icon} />
               {item.label}
@@ -85,6 +102,28 @@ export function PanelShell({
           ))}
         </nav>
       </div>
+      {inTicketsSection && (
+        <div className="section-tabs-band">
+          <nav
+            className="section-tabs institutional-container"
+            aria-label="Seções de Chamados do DSI"
+          >
+            {[
+              { key: "tickets", href: "/tickets", label: "Fila" },
+              { key: "analytics", href: "/analytics", label: "Análises" },
+            ].map((tab) => (
+              <Link
+                key={tab.key}
+                href={tab.href}
+                className={active === tab.key ? "is-active" : undefined}
+                aria-current={active === tab.key ? "page" : undefined}
+              >
+                {tab.label}
+              </Link>
+            ))}
+          </nav>
+        </div>
+      )}
       <main id="conteudo" className="panel-main" aria-label={title}>
         {isTestAccessEnabled(process.env) && (
           <p role="status" className="data-notices">
