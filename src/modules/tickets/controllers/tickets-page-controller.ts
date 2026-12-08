@@ -11,5 +11,6 @@ export async function getTicketsPageController(search: unknown) {
     filters,
     userName: principal.name,
     canManage: canAccess(principal, "integrations:manage"),
+    canReports: canAccess(principal, "reports:read"),
   };
 }

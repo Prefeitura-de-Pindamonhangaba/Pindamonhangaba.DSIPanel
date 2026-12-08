@@ -188,6 +188,7 @@ export function TicketsPage({
       title="Chamados do DSI"
       active="tickets"
       userName={data.userName}
+      canReports={data.canReports}
     >
       <div className="page-heading">
         <div>
