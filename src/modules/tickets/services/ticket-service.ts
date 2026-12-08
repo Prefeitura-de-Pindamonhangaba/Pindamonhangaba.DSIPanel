@@ -10,6 +10,11 @@ import { prepareTicketDashboard } from "./ticket-dashboard";
 import type { TicketFilters } from "./ticket-filters";
 import { matchesFilters, normalizeFilters } from "./ticket-filters";
 import { buildTicketRows } from "./ticket-rows";
+import {
+  buildTicketAnalytics,
+  defaultWindow,
+  type AnalyticsFilters,
+} from "./ticket-analytics";
 export class TicketBindingError extends Error {}
 export function createTicketService(
   repository: TicketRepository,
@@ -69,6 +74,53 @@ export function createTicketService(
           : null,
         groupName: sync?.details.groupName ?? "DSI",
         groupId: sync?.details.groupId ?? null,
+      };
+    },
+    async analytics(input: AnalyticsFilters) {
+      const filters = normalizeFilters(input);
+      const granularity = input.granularity ?? "month";
+      const now = new Date();
+      const fallback = defaultWindow(now);
+      const from = filters.openedFrom ?? fallback.from;
+      const to = filters.openedTo ?? fallback.to;
+      const [tickets, catalog, bindings, sync] = await Promise.all([
+        repository.list(),
+        contracts.catalog(),
+        repository.bindings(),
+        repository.syncState(),
+      ]);
+      const rows = buildTicketRows(
+        tickets,
+        catalog,
+        bindings,
+        municipalToday(now),
+      );
+      // A janela recorta os eventos; o backlog precisa do histórico completo.
+      const scoped = rows.filter((row) =>
+        matchesFilters(
+          row,
+          { ...filters, openedFrom: undefined, openedTo: undefined },
+          now,
+        ),
+      );
+      return {
+        ...buildTicketAnalytics(scoped, { granularity, from, to }),
+        filters,
+        granularity,
+        categoryOptions: [
+          ...new Set(
+            scoped
+              .map((row) => row.categoryTitle)
+              .filter((value): value is string => Boolean(value)),
+          ),
+        ].sort((a, b) => a.localeCompare(b, "pt-BR")),
+        sync: sync
+          ? {
+              status: sync.status,
+              succeededAt: sync.succeededAt?.toISOString() ?? null,
+            }
+          : null,
+        groupName: sync?.details.groupName ?? "DSI",
       };
     },
     async assignContract(
