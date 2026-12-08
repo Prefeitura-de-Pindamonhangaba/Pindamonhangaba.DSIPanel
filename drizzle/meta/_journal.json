@@ -36,6 +36,20 @@
       "when": 1793735512155,
       "tag": "0004_kanban-permissions",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1796671475665,
+      "tag": "0005_lonely_whirlwind",
+      "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1793800000000,
+      "tag": "0006_report-permissions",
+      "breakpoints": true
     }
   ]
 }

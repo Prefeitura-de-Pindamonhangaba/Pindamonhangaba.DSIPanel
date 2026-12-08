@@ -17,11 +17,13 @@ export function isTestAccessEnabled(input: Record<string, string | undefined>) {
 }
 
 export function getTestPrincipal(): Principal {
-  // Sem usuário persistido: não concede permissões de escrita ou administração.
+  // Sem usuário persistido: não concede administração. As permissões de
+  // relatório existem para testar o módulo P8 em loopback — o modo de teste
+  // não pode ser ativado fora de localhost (ver isTestAccessEnabled).
   return {
     id: "local-test-viewer",
     name: "Teste local",
     enabled: true,
-    permissions: ["dashboard:read"],
+    permissions: ["dashboard:read", "reports:read", "reports:write"],
   };
 }

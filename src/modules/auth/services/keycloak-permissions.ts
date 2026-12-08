@@ -5,11 +5,19 @@ export const keycloakRolePermissions: Record<
   readonly Permission[]
 > = {
   viewer: ["dashboard:read"],
-  operator: ["dashboard:read", "integrations:manage", "kanban:write"],
+  operator: [
+    "dashboard:read",
+    "integrations:manage",
+    "kanban:write",
+    "reports:read",
+    "reports:write",
+  ],
   admin: [
     "dashboard:read",
     "integrations:manage",
     "users:manage",
     "kanban:write",
+    "reports:read",
+    "reports:write",
   ],
 };
